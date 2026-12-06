@@ -1,0 +1,537 @@
+:root {
+    --bg-color: #121418;
+    --card-bg: #1e2229;
+    --accent-color: #ff9d00;
+    --text-main: #f0f2f5;
+    --text-sub: #a0a8b5;
+    --border-color: #2f3542;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 20px 20px 175px; /* 下部固定バーの余白を確保 */
+    line-height: 1.5;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 15px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+  }
+
+  header p {
+    margin: 5px 0 0;
+    color: var(--text-sub);
+    font-size: 0.85rem;
+  }
+
+  /* ===== 画面下部固定コントロールバー ===== */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(18, 20, 24, 0.95);
+    border-top: 1px solid var(--accent-color);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
+  }
+
+  .bar-status {
+    font-size: 0.95rem;
+    font-weight: bold;
+  }
+  .bar-status span {
+    color: var(--accent-color);
+    font-size: 1.15rem;
+  }
+
+  .show-result-btn {
+    background: linear-gradient(135deg, #ff9d00, #ff5e00);
+    color: #111;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(255, 157, 0, 0.4);
+    transition: transform 0.1s;
+  }
+  .show-result-btn:hover { transform: scale(1.03); }
+  .show-result-btn:disabled {
+    background: #374151;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ===== TOP10 ランキング結果エリア（初期は非表示） ===== */
+  .ranking-section {
+    display: none; /* 最初は隠す */
+    max-width: 960px;
+    margin: 0 auto 40px;
+    background: #181b21;
+    border: 2px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .ranking-section.is-open {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ranking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+  }
+
+  .ranking-title {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sub {
+    background: #2f3542;
+    color: #e2e8f0;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .btn-sub:hover { background: #3f4756; }
+
+  .ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .rank-slot {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    gap: 14px;
+    min-height: 64px;
+  }
+
+  .rank-slot[data-rank="1"] { border-color: #ffd700; background: linear-gradient(90deg, rgba(255,215,0,0.14), var(--card-bg) 45%); }
+  .rank-slot[data-rank="2"] { border-color: #c0c0c0; background: linear-gradient(90deg, rgba(192,192,192,0.11), var(--card-bg) 45%); }
+  .rank-slot[data-rank="3"] { border-color: #cd7f32; background: linear-gradient(90deg, rgba(205,127,50,0.11), var(--card-bg) 45%); }
+
+  .rank-num {
+    font-size: 1.2rem;
+    font-weight: 900;
+    min-width: 48px;
+    text-align: center;
+    color: var(--text-sub);
+  }
+  .rank-slot[data-rank="1"] .rank-num { color: #ffd700; font-size: 1.4rem; }
+  .rank-slot[data-rank="2"] .rank-num { color: #e2e8f0; font-size: 1.3rem; }
+  .rank-slot[data-rank="3"] .rank-num { color: #e09f5a; font-size: 1.3rem; }
+
+  .rank-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 6px;
+    background: #2a2f3a;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: #777;
+    overflow: hidden;
+  }
+  .rank-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+  .rank-info { flex-grow: 1; }
+  .rank-name { font-weight: bold; font-size: 1.05rem; margin: 0 0 3px; }
+  .rank-meta { font-size: 0.82rem; color: var(--text-sub); }
+  .rank-cup-highlight {
+    color: #ff85a2;
+    font-weight: bold;
+    background: rgba(255, 133, 162, 0.12);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .rank-empty { color: #5c6475; font-size: 0.9rem; font-style: italic; }
+
+  /* ===== 傾向分析（集計）パネル ===== */
+  .stats-panel {
+    background: #13161b;
+    border: 1px solid #353b48;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+
+  .stats-title {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #e2e8f0;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .stats-count-badge {
+    font-size: 0.78rem;
+    background: #2f3542;
+    color: var(--accent-color);
+    padding: 2px 10px;
+    border-radius: 12px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+
+  .stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .stat-box-label {
+    font-size: 0.82rem;
+    color: var(--accent-color);
+    font-weight: bold;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #333a48;
+    padding-bottom: 5px;
+  }
+
+  .stat-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stat-tag {
+    background: #14171d;
+    border: 1px solid #2f3542;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-tag.active {
+    border-color: var(--accent-color);
+    background: rgba(255, 157, 0, 0.1);
+  }
+
+  .stat-tag.cup-active {
+    border-color: #ff85a2;
+    background: rgba(255, 133, 162, 0.12);
+  }
+
+  .stat-tag strong {
+    color: #fff;
+    font-size: 0.95rem;
+  }
+
+  /* ===== 部隊セクション ===== */
+  .squad-section {
+    max-width: 960px;
+    margin: 0 auto 40px;
+  }
+
+  .squad-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent-color);
+  }
+
+  .squad-title { font-size: 1.3rem; font-weight: bold; margin: 0; }
+  .squad-tag {
+    background: #2f3542;
+    color: var(--accent-color);
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .nikke-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nikke-card.card-overspec {
+    border: 1px solid #ff4b2b;
+    box-shadow: 0 4px 15px rgba(255, 75, 43, 0.25);
+  }
+
+  .rank-select-box {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+  }
+
+  .rank-select {
+    background: rgba(18, 20, 24, 0.88);
+    color: #fff;
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+  .rank-select.selected {
+    background: var(--accent-color);
+    color: #111;
+  }
+
+  .img-box {
+    width: 100%;
+    height: 220px;
+    background-color: #2a2f3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-sub);
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+  }
+  .img-box img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+  .card-body {
+    padding: 15px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .nikke-name { font-size: 1.15rem; font-weight: bold; margin: 0; }
+
+  .variant-badge {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .var-base { background: #374151; color: #d1d5db; }
+  .var-swim { background: #0284c7; color: #e0f2fe; }
+  .var-over { background: #991b1b; color: #fecaca; border: 1px solid #f87171; }
+
+  /* 普段のプロフィールは身長と銃の2項目のみ表示 */
+  .specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #16191f;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  .spec-item span { display: block; color: var(--text-sub); font-size: 0.7rem; }
+
+  .comment {
+    font-size: 0.86rem;
+    color: #dcdfe4;
+    margin: auto 0 0;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 8px 10px;
+    border-radius: 6px;
+    border-left: 2px solid #555;
+  }
+  /* ===== スマホ表示（幅768px以下）の3列コンパクトレイアウト ===== */
+@media (max-width: 768px) {
+  .squad-section {
+    padding: 12px 8px;
+    margin-bottom: 16px;
+  }
+
+  .squad-title {
+    font-size: 1.05rem;
+  }
+
+  /* 3列グリッドに変更（隙間を狭くして画像を大きく見せる） */
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .nikke-card {
+    border-radius: 8px;
+  }
+
+  /* 画像を作り直さずに正方形枠へ自動フィット（顔が切れないよう上基準） */
+  .img-box {
+    height: auto;
+    aspect-ratio: 1 / 1; /* 少し縦長にしたい場合は 4 / 5 に変更 */
+  }
+
+  .img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* 順位セレクトボックスをコンパクト化 */
+  .rank-select-box {
+    top: 4px;
+    right: 4px;
+  }
+
+  .rank-select {
+    font-size: 0.72rem;
+    padding: 2px 4px;
+  }
+
+  /* カード下部の余白を詰める */
+  .card-body {
+    padding: 6px 5px;
+  }
+
+  .name-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin-bottom: 0;
+  }
+
+  /* キャラ名を1〜2行でスッキリ収める */
+  .nikke-name {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .variant-badge {
+    font-size: 0.6rem;
+    padding: 1px 4px;
+  }
+
+  /* 窮屈になるスペック表とコメントはスマホ3列時は隠す */
+  .specs,
+  .comment {
+    display: none;
+  }
+}
+/* ===== 指揮官プロファイル診断カード ===== */
+.diagnosis-card {
+  background: linear-gradient(135deg, #1e2430 0%, #2a3142 100%);
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  color: #f8fafc;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.diag-header {
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: #fbbf24;
+  margin-bottom: 10px;
+  letter-spacing: 0.05em;
+}
+
+.diag-row {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.diag-label {
+  color: #cbd5e1;
+  min-width: 115px;
+}
+
+.diag-value {
+  color: #ffffff;
+}
+
+#diag-title {
+  color: #38bdf8;
+  font-size: 1.05rem;
+}
